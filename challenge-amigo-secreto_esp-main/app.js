@@ -4,23 +4,17 @@ let amigosSorteados = [];
 let sorteoActivo = false;
 let parejasGeneradas = []; 
 
-function agregarAmigo ( ) {
-
-    mostrarListaAmigos();
-    actualizarContador();
-    
-
+function agregarAmigo() {
     if (sorteoActivo) {
         const titulo = document.getElementById("tituloSeccion");
         titulo.textContent = "¡Alto ahí! El club de amigos está completo por ahora. Espera a que todos tengan su secreto antes de invitar a más cómplices.";
         return;
     }
 
-    let inputAmigo= document.getElementById ("amigo");
+    let inputAmigo = document.getElementById("amigo");
     let amigo = inputAmigo.value;
 
     if (amigo === "") {
-
         alert("Por favor, ingresa el nombre de un amigo.");
         return;
     }
@@ -31,46 +25,41 @@ function agregarAmigo ( ) {
         alert("El nombre solo puede contener letras y espacios entre palabras. Nada de números ni símbolos.");
         return;
     }
-    
+
     if (amigos.includes(amigo)) {
-
-          alert("Ese nombre ya fue agregado.");
+        alert("Ese nombre ya fue agregado.");
         return;
+    }
 
-    }      
     amigos.push(amigo);
-
-    console.log (amigos);
-
     inputAmigo.value = "";
 
+    mostrarListaAmigos();
+    actualizarContador();
+    document.getElementById("resultado").innerHTML = "";
 
-    
-    document.getElementById("resultado").innerHTML = ""
-    
+    if (amigos.length === 1) {
+        const titulo = document.getElementById("tituloSeccion");
+        titulo.textContent = "¡Primer recluta confirmado! Ahora junta al resto del escuadrón secreto.";
+    }
 }
 
 function actualizarContador() {
-
-    let contador = document.getElementById("contador");
+    const contador = document.getElementById("contador");
     contador.textContent = `Total de amigos: ${amigos.length}`;
-
 }
+
 function mostrarListaAmigos() {
-    
-    let lista = document.getElementById("listaAmigos");
+    const lista = document.getElementById("listaAmigos");
     lista.innerHTML = "";
 
-    
-        for (let i = 0; i < amigos.length; i++) {  // Crear un nuevo elemento <li> para cada amigo
-       
-        let listaAmigos = document.createElement("li");
-        listaAmigos.textContent = amigos[i];
-
-        
-        lista.appendChild(listaAmigos); //  Agregar el elemento <li> a la lista HTML
+    for (let i = 0; i < amigos.length; i++) {
+        const item = document.createElement("li");
+        item.textContent = amigos[i];
+        lista.appendChild(item);
     }
 }
+
 
 function sortearAmigo() {
     if (amigos.length === 0) {
@@ -79,44 +68,29 @@ function sortearAmigo() {
     }
 
     if (amigos.length === 1) {
-    const titulo = document.getElementById("tituloSeccion");
-
-     if (!sorteoActivo) {
-        sorteoActivo = true; // ← NUEVO: activa el estado del sorteo
-        document.getElementById("tituloSeccion").textContent = "¡El sorteo ha comenzado! Presiona para revelar una pareja.";
-
-    titulo.textContent = "¡Primer recluta confirmado! Ahora junta al resto del escuadrón secreto.";
-    return;
+        const titulo = document.getElementById("tituloSeccion");
+        titulo.textContent = "¡Se necesita al menos dos amigos para sortear!";
+        return;
     }
-    sorteoActivo = true;
+
+    if (!sorteoActivo) {
+        sorteoActivo = true;
+        document.getElementById("tituloSeccion").textContent = "¡El sorteo ha comenzado! Muchas felicidades a los amigos secretos.";
+    }
 
     if (amigosSorteados.length === amigos.length) {
-    let titulo = document.getElementById("tituloSeccion");
-    titulo.textContent = "¡Ya todos tienen su amigo secreto!";
+        document.getElementById("tituloSeccion").textContent = "¡Ya todos tienen su amigo secreto!";
+        document.getElementById("btnAgregar").disabled = true;
 
-     document.getElementById("btnAgregar").disabled = true;
+        const btnSortear = document.getElementById("btnSortear");
+        btnSortear.textContent = "Reiniciar";
+        btnSortear.onclick = reiniciarJuego;
+        return;
+    }
 
-    const btnSortear = document.getElementById("btnSortear");
-    btnSortear.textContent = "Reiniciar";
-    btnSortear.onclick = reiniciarJuego;
-    return;
-}
-
-    let nombreSorteado;
-    do {
-        let indiceAleatorio = Math.floor(Math.random() * amigos.length);
-        nombreSorteado = amigos[indiceAleatorio];
-    } while (amigosSorteados.includes(nombreSorteado));
-
-    amigosSorteados.push(nombreSorteado);
-
-    let resultadoSorteo = document.getElementById("resultado");
-    resultadoSorteo.innerHTML = `<li><strong>El amigo sorteado es:</strong> ${nombreSorteado}</li>`;
     generarPareja();
-        
+}
 
-}
-}
 function generarPareja() {
     let amigoDisponible;
 
@@ -135,6 +109,7 @@ function generarPareja() {
         reiniciarJuego(); 
         return;
     }
+    
 
     let indiceAsignado = Math.floor(Math.random() * posibles.length);
     let amigoSecreto = posibles[indiceAsignado];
@@ -143,7 +118,7 @@ function generarPareja() {
     amigosSorteados.push(amigoDisponible); 
 
     const resultado = document.getElementById("resultado");
-    resultado.innerHTML += `<li><strong>${amigoDisponible}</strong> → <strong>${amigoSecreto}</strong></li>`;
+resultado.innerHTML = `<li><strong>${amigoDisponible}</strong> → <strong>${amigoSecreto}</strong></li>`;
 }
 
 
